@@ -64,6 +64,22 @@ def test_dataspecschi2():
     return _blurred_figure(fig)
 
 
+@pytest.mark.parametrize("plot", ["plot_datasets_chi2", "plot_datasets_chi2_spider"])
+def test_datasets_chi2_plots_all_datasets(plot):
+    """Check that every dataset is plotted when they belong to different groups."""
+    names = ['NMC_NC_NOTFIXED_P_EM-SIGMARED', 'ATLAS_TTBAR_7TEV_TOT_X-SEC']
+    fig = getattr(API, plot)(
+        dataset_inputs=[{'dataset': name, 'variant': 'legacy'} for name in names],
+        pdf=PDF,
+        theoryid=THEORYID,
+        use_cuts='internal',
+        metadata_group='experiment',
+    )
+    labels = [label.get_text() for label in fig.axes[0].get_xticklabels()]
+    plt.close(fig)
+    assert labels == names
+
+
 @pytest.mark.linux
 @pytest.mark.mpl_image_compare()
 def test_plotfancy():
